@@ -1,0 +1,407 @@
+<html>
+
+<head>
+
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=0.8, user-scalable=no">
+  <title>KrishiDSS-Dashboard</title>
+  <link rel="icon" type="image/png" href="assets/img/vedas_logo.png">
+  <!--css imports-->
+  <link rel="stylesheet" href="css/custom/style.css">
+  <link rel="stylesheet" href="css/custom/logos.css">
+
+
+  <link rel="stylesheet" href="css/custom/style-mobile.css">
+  <link rel="stylesheet" href="css/custom/ol-custom.css">
+
+  <!-- library imports-->
+
+  <!--add openlayers library from cdn -->
+  <script src="js/lib/ol_6.5.0.js" type="text/javascript"></script>
+  <link rel="stylesheet" href="css/lib/ol_6.5.0.css" type="text/css">
+
+  <!--add highcharts library from cdn -->
+  <script src="js/lib/highcharts.js"></script>
+  <script src="js/lib/exporting.js"></script>
+  <script src="js/lib/export-data.js"></script>
+  <script src="js/lib/accessibility.js"></script>
+
+  <!-- add jsPDF library from cdn -->
+  <script src="js/lib/jspdf.umd.min.js"></script>
+
+  <!-- add autotable from cdn -->
+  <script src="js/lib/jspdf.plugin.autotable.min.js"></script>
+
+  <!-- import sheetjs from cdn -->
+  <script lang="javascript" src="js/lib/xlsx.full.min.js"></script>
+
+
+
+
+
+  <!-- add VueJs 2 -->
+  <script src="js/lib/vue_2.7.14.js"></script>
+
+  <!-- application js imports-->
+
+  <!--import reference layers-->
+  <script src="js/custom/reflayers.js"></script>
+  <!-- <script type='module' src="js/custom/reflayers_new.js"></script> -->
+
+  <!--import colors -->
+  <script src="js/custom/colors.js"></script>
+
+  <!--import states list-->
+  <script src="js/custom/states.js"></script>
+
+  <!--import params list-->
+
+
+  <!--import utils -->
+  <script src="js/custom/utils.js"></script>
+
+
+  <!--import translation -->
+  <script src="js/custom/translation.js"></script>
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-R2MWBX7YGH"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+
+    gtag('config', 'G-R2MWBX7YGH');
+  </script>
+
+
+
+</head>
+
+<body>
+  <div id="app" class="layoutcontainer">
+
+    <div class="header">
+      <div class="img-group">
+        <a href="https://www.india.gov.in/my-government">
+          <img src="assets/img/agriculture-logo-dark.png" alt="agriculture-logo-dark Image"  />
+        </a>
+        <a href="https://www.ncfc.gov.in">
+          <img src="assets/img/ncfc.png" alt="gidm Logo" class="img-gidm-sub" />
+        </a>
+        <a href="https://g20.org/"><img src="assets/img/logo_G20.png" alt="gidm Logo"  /></a>
+      </div>
+
+      <div style="flex-grow: 1; width: 200px; text-align: center; ">
+
+        <span v-show="isDesktop" id="dsslink" style="display: inline-block;">
+          <a title = 'Dashboard' style="text-decoration: none;color:white;font-weight: bold;" target="_blank" href="/krishi/dashboard/index.html">Dashboard</a>
+        </span>
+
+        <span v-show="isDesktop" id="dsslink" style="display: inline-block; background-color: #f3cc49;">
+          <a title = 'DSS Tools' style="text-decoration: none;color:black;font-weight: bold;" target="_blank" href="/krishi/dss/index.html">DSS Tools</a>
+        </span>
+
+
+      </div>
+
+      <div style="text-align: center">
+        <span v-if="isDesktop" style="font-size: 25px;font-family: Arial, Helvetica, sans-serif;">Drought Monitoring Portal</span>
+        <span v-if="isDesktop" class="sub-heading">Geospatial Implementation of Drought Manual - 2020</span>
+      </div>
+
+      <div style="flex-grow: 1; width: 200px; text-align: center; ">
+
+        <span v-show="isDesktop" id="dsslink" style="display: inline-block; background-color: #f3cc49">
+          <a title='Field Level Analytics' style="text-decoration: none;color:black;font-weight: bold; " target="_blank" href="https://vedas.sac.gov.in/vstatic/vegetation_monitoring_krishidss/index.html">Field Analytics</a>
+        </span>
+
+
+        <span v-show="isDesktop" id="dsslink" style="display: inline-block; background-color: #f3cc49">
+          <a title = 'Manual Assessment For Drought Parameters' style="text-decoration: none;color:black;font-weight: bold;" target="_blank" href="/krishi/madp/index.html">Data Upload</a>
+        </span>
+
+
+      </div>
+
+      <div class="rightside-logo">
+        <a href="https://www.sac.gov.in"> 
+          <img src="assets/img/sac.png" alt="ISRO Logo"  />
+        </a>
+        <a href="https://www.isro.gov.in">
+          <img src="assets/img/ISRO_logo.png" alt="ISRO Logo" />
+        </a>
+      </div>
+    </div>
+
+
+
+    <div v-show="isDesktop || mobileUI.showControls" class="layoutcontrols">
+
+      <!-- Select for choosing one of seasons -->
+      <div >
+        <span class="header-select-label" >Season:</span>
+        <select v-model="selectedSeason" @change="update_season">
+          <option v-for="option in seasonList" :value="option" :key="option.startDate"  v-if = "selectedParam.avl_date_options.filter(dt=>dt.dtstr >= option.startDate ).length>1">
+            {{ option.label }}
+          </option>
+        </select>
+      </div>
+
+      <!--Select for choosing one of states from states-->
+      <div>
+        <span class="header-select-label">{{translate('state')}}:</span>
+        <select :disabled="selectedParam.not_zonal" v-model="selectedState" @change="updateMapsandCharts(true)">
+        <option v-for="option in states" :value="option" :key="option.val">
+          {{ option.lbl }}
+        </option>
+      </select>
+      </div>
+
+      <!--Select for choosing one of aggregation levels (District or block) from aggLevels-->
+      <div>
+        <span class="header-select-label">Level:</span>
+        <select :disabled="selectedParam.not_zonal" v-model="selectedAggLevel" @change="updateMapsandCharts">
+        <option v-for="option in aggLevels" :value="option" :key="option.val">
+          {{ option.lbl }}
+        </option>
+      </select>
+      </div>
+
+
+      <!--Select for choosing one of params from param dictionary bind value to key -->
+      <div>
+        <span class="header-select-label">Parameter:</span>
+        <select v-model="selectedParam" @change="update_season();changeSelectedParameter()">
+        <optgroup style="color:brown" :label="paramgroup" v-for="paramgroup in ['Rainfall','Crop Sown Area','Remote Sensing Based','Moisture Based','Hydrology Based','Additional Indicators','Agricultural Contingency Plan'] ">
+
+          <option  :disabled="selectedSeason.seasonName!='monsoon' && option.onlyMonsoon" v-for="option in sortedParams" v-if="!option.is_not_show && (option.paramgroup==paramgroup || (paramgroup=='Additional Indicators' && !option.paramgroup))" v-bind:class="{highlighted:option.highlighted}" :value="option"  >
+            {{ option.name }}
+          </option>
+
+
+        </optgroup>
+        
+      </select>
+      </div>
+      <div v-if="selectedParam.rainfall_source">
+        <span class="header-select-label">Rainfall Source:</span>
+
+        <select v-model="selected_rainfall_options" @change="update_rainfall_source">
+          <option v-for="option in rainfallOptions"  v-bind:class="{highlighted:option.highlighted}" :value="option"  >
+            {{ option=='GSMAP'?'GSMAP-ISRO':'IMD' }}
+          </option>
+        </select>
+      </div>
+
+
+      <!--Select for choosing one date from param.avl_date_options-->
+      <div style="display: inline-block;">
+
+        <span class="header-select-label">Date:</span>
+        <span style="display:inline-block;">
+        <button style="border-radius: 5px;" @click="prevParamDate()">
+          &lt;
+        </button>
+        <select style="margin-right:0px;" v-model="selectedParam.selectedDate" @change="updateMapsandCharts">
+        <option v-for="option in selectedParam.avl_date_options" 
+        v-show="selectedParam.isSeasonal ? (parseInt(selectedSeason.startDate)<=parseInt(option.dtstr) && parseInt(selectedSeason.endDate)>=parseInt(option.dtstr)):option" :value="option" :key="option.val">
+          {{ option.lbl }}
+        </option>
+        
+      </select>
+      
+        <button style="border-radius: 5px;" @click="nextParamDate()">
+        &gt;
+      </button>
+    </span>
+
+      </div>
+
+
+      <!--Select for choosing one date from param.avl_date_options-->
+      <div v-if="selectedParam.show_years">
+        <span class="header-select-label">Year:</span>
+        <select v-model="selectedParam.show_years.selected_year" @change="updateMapsandCharts">
+        <option v-for="option in [2000,2001,2002,2004,2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018]" :value="option" :key="option">
+          {{ option }}
+        </option>
+      </select>
+      </div>
+
+
+      <!--this is for auto grow space to keep portal-links right aligned flex technique-->
+      <span style="flex-grow: 1;float:right">
+       
+      </span>
+
+
+
+
+
+
+    </div>
+    <div v-show="!isDesktop " class="mobile-data-selector-toggle">
+      <span vshow="!mobileUI.showControls"><span>{{selectedState.lbl}}</span>, <span>{{selectedAggLevel.val}} Level</span>,
+      <span>{{selectedParam.name}}</span>, <span v-if="selectedParam.selectedDate">{{selectedParam.selectedDate.lbl}}</span></span>
+      <div>
+        <span v-on:click="mobileUI.showControls=false;" v-show="mobileUI.showControls" class="chevron up">Close Parameter Selector</span>
+        <span v-on:click="mobileUI.showControls=true;" v-show="!mobileUI.showControls" class="chevron down">Change Parameter</span>
+      </div>
+    </div>
+
+    <!-- main content below the header row -->
+    <div class="layoutcontent">
+      <div class="layoutmap">
+        <img class="vedas-logo" src="assets/img/vedas_logo.png" alt="Vedas Logo" />
+        <div id="map">
+
+        </div>
+      </div>
+      <!-- floating layout over map for count tiles and charts -->
+      <div v-show="!dataPending" class="layoutfloating">
+        <div class="layoutcounters" v-show="isDesktop">
+          <div v-if="counterData" class="counter-container">
+            <!--counter divs on clicking show dataTable as categoryDataTabe in modal-->
+            <div v-for="counter in counterData" class="counter" :style="{background: counter.color}" @click="showDataTable(counter)">
+              <div>{{counter.y}}</div>
+              <div class="separator-div"></div>
+              <div>{{counter.name}}</div>
+            </div>
+
+          </div>
+        </div>
+
+        <!--charts layout-->
+        <div class="layoutcharts" v-show="isDesktop || mobileUI.showPieChart || mobileUI.showBarChart">
+          <div v-show="isDesktop || mobileUI.showPieChart" id="leftchart">
+
+          </div>
+          <div v-show="isDesktop || mobileUI.showBarChart" id="rightchart">
+
+          </div>
+        </div>
+
+        <!--parameter description-->
+        <div v-show="isDesktop || mobileUI.showParamDescription " class="param-description-container">
+          <div class="param-description">
+
+            <span class="param-description-header-text">{{selectedParam.name}}:</span>
+
+            <span v-html="selectedParam.param_description" class="param-description-content-text"></span>
+
+          </div>
+        </div>
+
+
+      </div>
+    </div>
+
+    <div class="mobile-toggle-buttons">
+
+      <div v-bind:class="{active: !(mobileUI.showPieChart || mobileUI.showBarChart)}" @click='mobileUI.showControls= false; mobileUI.showPieChart=false; mobileUI.showBarChart=false; '>
+        Map
+      </div>
+      <div @click="mobileUI.showControls= false; mobileUI.showBarChart=false; mobileUI.showPieChart=false; showDataTable(clickedCounter);">
+        Table
+      </div>
+      <div v-bind:class="{active: mobileUI.showPieChart}" @click='mobileUI.showControls= false; mobileUI.showPieChart=true; mobileUI.showBarChart=false; '>
+        Pie Chart
+      </div>
+      <div v-bind:class="{active: mobileUI.showBarChart}" @click='mobileUI.showControls= false; mobileUI.showPieChart=false; mobileUI.showBarChart=true; '>
+        Bar Chart
+      </div>
+
+    </div>
+
+    <div v-if="isDesktop" class="footer">
+
+      Copyright © 2023 - All Rights Reserved - Official website of VEDAS, SAC, ISRO, Government of India
+
+    </div>
+
+    <div v-if="!isDesktop" class="footer-mobile">
+      Copyright © 2023 VEDAS, SAC, ISRO, Govt of India&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+    </div>
+
+    <!-- Container to show slope chart -->
+    <div id='chart-modal' v-show="is_show_slope_chart">
+      <span class="chart-close" @click="is_show_slope_chart = false">&times;</span>
+      <div id="slope-chart-container" class="slope-chart-container">
+
+      </div>
+
+
+    </div>
+    <!--modal div that is shown when vue dataTableShown is true-->
+    <div id="modal" class="modal" v-if="dataTableShown && clickedCounter">
+      <div class="modal-content">
+        <div class="modal-header">
+          <span class="close" @click="dataTableShown = false">&times;</span>
+          <h2>{{selectedState.lbl}} - {{selectedAggLevel.lbl}} level {{selectedParam.name}}: <span class="table-category-title">{{clickedCounter.category.name}}</span>            <span v-if="clickedCounter.category.name!=clickedCounter.category.range_text && clickedCounter.category.range_text.length">({{clickedCounter.category.range_text}})</span>
+          </h2>
+        </div>
+
+
+
+
+
+        <div class="modal-export">
+          <select @change="showDataTable(clickedCounter)" v-model="clickedCounter">
+              <option v-for="option in counterData" :value="option"  >
+                  {{option.name}} ({{option.y}})
+              </option>
+          </select> &nbsp;
+          <button class="pdfexportbutton" @click="exportTableToPdf">Export to PDF</button>
+          <button class="pdfexportbutton" @click="exportTableToExcel">Export to Excel</button>
+
+        </div>
+
+
+        <!--search textbox call search on pressing enter-->
+        <div class="modal-search">
+          <input type="text" placeholder="Type search text and press enter" v-model="searchText" @keyup.enter="searchTable">
+        </div>
+        <div class="modal-body">
+          <table id="tabledata" v-show="clickedCounter.filteredData.length>0" class="table table-striped">
+            <thead>
+              <tr>
+                <th v-show="!selectedParam.not_zonal" @click="sortBy('state')" scope="col">State</th>
+                <th @click="sortBy('parent_name')" scope="col" v-if='!selectedParam.not_zonal && selectedAggLevel.id == "4"'>District</th>
+                <th @click="sortBy('name')" scope="col">{{selectedParam.not_zonal?selectedParam.entity_class:selectedAggLevel.lbl}}</th>
+                <th @click="sortBy('val')" scope="col">{{selectedParam.name}}</th>
+              </tr>
+            </thead>
+            <tbody>
+
+              <tr v-for="row in clickedCounter.filteredData   ">
+                <td v-show="!selectedParam.not_zonal">{{row.state}}</td>
+                <td v-show="!selectedParam.not_zonal && selectedAggLevel.id == '4'">{{row.parent_name}}</td>
+                <td>{{row.name}}</td>
+                <td>{{row.val}}</td>
+              </tr>
+
+            </tbody>
+          </table>
+          <!-- show there is no data that meets the criteria -->
+          <div v-show="clickedCounter.tableData.length==0" class="no-data">
+            There are no administrative zones that meet the criteria
+          </div>
+          <div v-show="clickedCounter.filteredData.length==0 && clickedCounter.tableData.length>0" class="no-data">
+            There are no administrative zones that meet your searched text
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+
+  <!--app.js is the main application file-->
+  <script type='module' src="js/custom/params.js"></script>
+  <script type="module" src="js/custom/app.js"></script>
+
+  <script type="text/javascript" src="js/google_analytics.js"></script>
+</body>
+
+</html>
