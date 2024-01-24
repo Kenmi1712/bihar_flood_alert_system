@@ -45,6 +45,7 @@ export function get_color_ramp(param, type) {
     })
   }
 
+  console.log('Color ramp is:_',color_arr);
   return color_arr;
 
 }
@@ -73,6 +74,7 @@ function build_cropsown(is_seasonal) {
     param_id: is_seasonal ? '95' : '94',
     name: 'Percent Crop Sown Area ' + (is_seasonal ? ' (w.r.t total season normal)' : ' (w.r.t corr. week last year)'),
     order: 21,
+    isSeasonal : is_seasonal,
     paramgroup: 'Crop Sown Area',
     param_type: "categorical_maxval",
     param_description: 'Percent crop sown area w.r.t ' + (is_seasonal ? ' total season crop sown area.' : ' crop sown area till corresponding week of last year.'),
@@ -2359,7 +2361,7 @@ function push_date_in_avl_dates(param_id, value, one_or_sixteen = false, allowFu
       val: value,
       dtstr: label.replace("-", "").replace("-", "")
     })
-    console.log('checking params', paramsDict[param_id]);
+    // console.log('checking params', paramsDict[param_id]);
   }
 
 }

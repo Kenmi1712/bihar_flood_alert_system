@@ -403,7 +403,7 @@ function getCategoryPercentageSeriesForParam(param, selectedAggLevel, returned_d
 
     // loop over data and increment count for first category that matches
     for (var j = 0; j < returned_data.length; j++) {
-        console.log('Returned data :-', returned_data[j]);
+        // console.log('Returned data :-', returned_data[j]);
         // get value of data item
         var val = Number.NaN;
 
@@ -1696,7 +1696,7 @@ function initMap() {
 
                 if (app.selectedParam.param_id == '102') {
                     var dat = await get_geoentity_param_values({ geoentity_source_id: '10', prefix: geoentity_id, params: '102', from_time: 0, to_time: 2000000000 });
-                    console.log(dat);
+                    // console.log(dat);
 
                     var series = [];
 
@@ -1876,7 +1876,7 @@ app = new Vue({
         selectedState: states[0],
         counterData: [],
         seasonList: seasonList,
-        selectedSeason: seasonList[1],
+        selectedSeason: seasonList[2],
         // source :{'imd':{key:'imd',value:'IMD'},'gsmap':{key:'gsmap',value:'GSMAP'}},
         // selectedSource:source[0],
         dataTableShown: false,
@@ -2163,10 +2163,13 @@ app = new Vue({
             }
 
             console.log('Selected Param in update season',this.selectedParam,this.selectedParam.avl_date_options,app.selectedSeason.startDate,app.selectedSeason.endDate);
+            
 
             var filteredDates = this.selectedParam.avl_date_options.filter(function (dtf) {
                 return parseInt(app.selectedSeason.startDate) <= parseInt(dtf.dtstr) && parseInt(app.selectedSeason.endDate) >= parseInt(dtf.dtstr)
             });
+
+            console.log('Season list',app.seasonList);
 
             if (filteredDates.length > 0) {
                 this.selectedParam.selectedDate = filteredDates[filteredDates.length - 1];
@@ -2189,7 +2192,7 @@ app = new Vue({
 
                 }
 
-                console.log('Testing vue component');
+                // console.log('Testing vue component');
             }
 
             /*
